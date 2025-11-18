@@ -1,59 +1,60 @@
 ﻿#include <iostream>
 #include <Windows.h>
-int* Memory(int size)
+
+int* CreateMemoryBlock(int blockSize)
 {
-    int* arr = new int[size];
-    return arr;
+    int* memoryBlock = new int[blockSize];
+    return memoryBlock;
 }
 
-void Arr(int*& arr, int& size)
+void InitializeArray(int*& dataArray, int& currentSize)
 {
-    size = 0;
-    arr = Memory(10);
+    currentSize = 0;
+    dataArray = CreateMemoryBlock(10);
     std::cout << "Массив создан\n";
 }
 
-void Printarr(int* arr, int size)
+void DisplayArray(int* dataArray, int currentSize)
 {
-    if (size == 0)
+    if (currentSize == 0)
     {
         std::cout << "Массив пустой\n";
         return;
     }
 
     std::cout << "Элементы массива >> ";
-    for (int i = 0; i < size; i++)
+    for (int index = 0; index < currentSize; index++)
     {
-        std::cout << arr[i] << " ";
+        std::cout << dataArray[index] << " ";
     }
     std::cout << "\n";
 }
 
-void Delarr(int*& arr, int& size)
+void DeallocateArray(int*& dataArray, int& currentSize)
 {
-    delete[] arr;
-    arr = nullptr;
-    size = 0;
+    delete[] dataArray;
+    dataArray = nullptr;
+    currentSize = 0;
     std::cout << "Массив удалён\n";
 }
 
-void Addel(int*& arr, int& size, int el)
+void AppendElement(int*& dataArray, int& currentSize, int newElement)
 {
-    int* newArr = new int[size + 1];
+    int* resizedArray = new int[currentSize + 1];
 
-    for (int i = 0; i < size; i++)
+    for (int index = 0; index < currentSize; index++)
     {
-        newArr[i] = arr[i];
+        resizedArray[index] = dataArray[index];
     }
 
-    newArr[size] = el;
+    resizedArray[currentSize] = newElement;
 
-    delete[] arr;
+    delete[] dataArray;
 
-    arr = newArr;
-    size++;
+    dataArray = resizedArray;
+    currentSize++;
 
-    std::cout << "Добавлен элемент " << el << "\n";
+    std::cout << "Добавлен элемент " << newElement << "\n";
 }
 
 int main()
@@ -61,23 +62,23 @@ int main()
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
 
-    int* arr = nullptr;
-    int size = 0;
+    int* dynamicArray = nullptr;
+    int arraySize = 0;
 
-    Arr(arr, size);
+    InitializeArray(dynamicArray, arraySize);
 
-    Addel(arr, size, 5);
-    Addel(arr, size, 10);
-    Addel(arr, size, 15);
+    AppendElement(dynamicArray, arraySize, 5);
+    AppendElement(dynamicArray, arraySize, 10);
+    AppendElement(dynamicArray, arraySize, 15);
 
-    Printarr(arr, size);
+    DisplayArray(dynamicArray, arraySize);
 
-    Addel(arr, size, 20);
-    Addel(arr, size, 25);
+    AppendElement(dynamicArray, arraySize, 20);
+    AppendElement(dynamicArray, arraySize, 25);
 
-    Printarr(arr, size);
+    DisplayArray(dynamicArray, arraySize);
 
-    Delarr(arr, size);
+    DeallocateArray(dynamicArray, arraySize);
 
     return 0;
 }
