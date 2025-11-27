@@ -1,84 +1,96 @@
 ﻿#include <iostream>
 #include <Windows.h>
 
-int* CreateMemoryBlock(int blockSize)
+int* memory(int size)
 {
-    int* memoryBlock = new int[blockSize];
-    return memoryBlock;
-}
-
-void InitializeArray(int*& dataArray, int& currentSize)
-{
-    currentSize = 0;
-    dataArray = CreateMemoryBlock(10);
-    std::cout << "Массив создан\n";
-}
-
-void DisplayArray(int* dataArray, int currentSize)
-{
-    if (currentSize == 0)
+    if (size <= 0) 
     {
-        std::cout << "Массив пустой\n";
+        return nullptr;
+    }
+    return new int[size];
+}
+
+void initializeArr(int* arr, int size, int defaultValue = 0) 
+{
+    if (arr == nullptr)
+    {
+        return;
+    }
+    for (int i = 0; i < size; i++)
+    {
+        arr[i] = defaultValue;
+    }
+}
+
+void printArr(const int* arr, int size) 
+{
+    if (arr == nullptr)
+    {
+        std::cout << "Массив пуст или не инициализирован" << "\n";
         return;
     }
 
-    std::cout << "Элементы массива >> ";
-    for (int index = 0; index < currentSize; index++)
+    std::cout << "Динамический массив [" << size << "] ";
+    for (int i = 0; i < size; i++)
     {
-        std::cout << dataArray[index] << " ";
+        std::cout << arr[i];
+        if (i < size - 1)
+        {
+            std::cout << ", ";
+        }
     }
     std::cout << "\n";
 }
 
-void DeallocateArray(int*& dataArray, int& currentSize)
+void DeleteArr(int*& arr) 
 {
-    delete[] dataArray;
-    dataArray = nullptr;
-    currentSize = 0;
-    std::cout << "Массив удалён\n";
-}
-
-void AppendElement(int*& dataArray, int& currentSize, int newElement)
-{
-    int* resizedArray = new int[currentSize + 1];
-
-    for (int index = 0; index < currentSize; index++)
+    if (arr != nullptr) 
     {
-        resizedArray[index] = dataArray[index];
+        delete[] arr;
+        arr = nullptr;
     }
-
-    resizedArray[currentSize] = newElement;
-
-    delete[] dataArray;
-
-    dataArray = resizedArray;
-    currentSize++;
-
-    std::cout << "Добавлен элемент " << newElement << "\n";
 }
 
-int main()
+int* addElement(int* arr, int& size, int newElement)
+{
+    int* newArr = new int[size + 1];
+    for (int i = 0; i < size; i++)
+    {
+        newArr[i] = arr[i];
+    }
+    newArr[size] = newElement;
+    DeleteArr(arr);
+    size++;
+    return newArr;
+}
+
+
+int main() 
 {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
+    int size = 5;
+    int* dynArr = nullptr;
 
-    int* dynamicArray = nullptr;
-    int arraySize = 0;
+    initializeArr(dynArr, size, 10);
+    std::cout << "После инициализации:" << "\n";
+    printArr(dynArr, size);
 
-    InitializeArray(dynamicArray, arraySize);
+    dynArr[0] = 1;
+    dynArr[1] = 3;
+    dynArr[2] = 5;
+    std::cout << "После изменения значений:" << "\n";
+    printArr(dynArr, size);
 
-    AppendElement(dynamicArray, arraySize, 5);
-    AppendElement(dynamicArray, arraySize, 10);
-    AppendElement(dynamicArray, arraySize, 15);
 
-    DisplayArray(dynamicArray, arraySize);
+    dynArr = addElement(dynArr, size, 7);
+    dynArr = addElement(dynArr, size, 9);
+    std::cout << "После добавления двух элементов:" << "\n";
+    printArr(dynArr, size);
 
-    AppendElement(dynamicArray, arraySize, 20);
-    AppendElement(dynamicArray, arraySize, 25);
-
-    DisplayArray(dynamicArray, arraySize);
-
-    DeallocateArray(dynamicArray, arraySize);
+    DeleteArr(dynArr);
+    std::cout << "После удаления:" << "\n";
+    printArr(dynArr, size);
 
     return 0;
 }
